@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /positions/{position} {
+      allow read: if request.auth != null
+        && request.auth.uid == "t9Q3NNVyEudy8OlvFlvoxe1r59n2"
+        && request.auth.token.firebase.sign_in_provider == "password";
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
