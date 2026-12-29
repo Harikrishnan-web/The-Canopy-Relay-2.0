@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b3028"><title>Farm overview · Canopy Relay</title><link rel="stylesheet" href="./assets/styles.css"></head><body class="page-dashboard">
+<header><div class="top"><a class="brand" href="./index.html"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#logo"/></svg>Canopy Relay</a><nav aria-label="Main navigation"><a aria-current="page" href="./index.html"><svg class="icon" aria-hidden="true"><use href="./assets/icons.svg#grid"/></svg>Overview</a><a id="scanLink" href="./scan.html" hidden>Image scan</a></nav></div></header><main><div class="page-head"><div><h1>Farm overview</h1></div><label class="farm-picker" id="farmPicker" hidden>Selected farm<select id="farm"></select></label></div>
+<p id="connection" role="status" class="panel">Loading registered farms…</p>
+<div id="overview" hidden>
+<section class="hero"><div><span class="eyebrow">Registered farm</span><h2 id="farmName"></h2><p id="location"></p><span class="badge" id="status"></span></div><div id="blueprint"></div></section>
+<section id="metrics" class="metrics" aria-label="Farm metrics"></section>
+<section class="coverage-summary" aria-label="Health measurement coverage">
+  <div><strong>Measurement coverage</strong><p id="coverage" aria-live="polite"></p></div>
+  <progress id="coverageProgress" aria-label="Positions with health readings" max="1" value="0"></progress>
+</section>
+<section><div class="section-head"><div><h2>Vertical layout</h2><p class="bed-note">Select a vertical to see its beds and individual plants.</p></div><span id="dimensions"></span></div><div id="reportTools" class="report-tools" hidden>
+  <button type="button" id="report" disabled>Download report</button>
+  <button type="button" id="resetReport" disabled>Reset report</button>
+  <button type="button" id="fullReport" hidden>Restore full report</button>
+  <small id="reportPeriod" role="status"></small>
+</div><div id="racks"></div></section></div></main><dialog id="detail" aria-labelledby="detailTitle"><div class="dialog-head"><h2 id="detailTitle">Plant reading</h2><button id="closeDetail" aria-label="Close">&times;</button></div><div id="detailBody"></div></dialog><script type="module" src="./assets/dashboard.js"></script></body></html>
