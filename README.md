@@ -1,6 +1,6 @@
 # Canopy Relay
 
-[Dashboard](https://harikrishnan-web.github.io/The-Canopy-Relay/) · [Admin](https://harikrishnan-web.github.io/The-Canopy-Relay/admin.html) · [Image scan](https://harikrishnan-web.github.io/The-Canopy-Relay/scan.html) (when enabled)
+[Dashboard](https://harikrishnan-web.github.io/The-Canopy-Relay-2.0/) · [Admin](https://harikrishnan-web.github.io/The-Canopy-Relay-2.0/admin.html) · [Image scan](https://harikrishnan-web.github.io/The-Canopy-Relay-2.0/scan.html) (when enabled)
 
 Canopy Relay monitors tomato plants in vertical farms. Open **`index.html`** to select a farm, inspect its layout, and see live readings. Use the direct [Admin link](https://harikrishnan-web.github.io/The-Canopy-Relay/admin.html) to register farms, resize layouts, edit plants, and control the public scanner. Public navigation omits Admin. The URL remains public and management requires administrator sign-in. When an administrator enables public scanning, **`scan.html`** appears in navigation.
 
