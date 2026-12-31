@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {photoTarget,combine} from '../assets/batch.js';
-import {address} from '../assets/model.js';
+import {address,bedLayoutDimensions} from '../assets/model.js';
 test('batch addresses round trip all 912 positions and reject cross-bed overflow',()=>{
- const f={verticals:2,perVertical:456,bedCounts:{1:12,2:12}};
+ const f=bedLayoutDimensions({verticals:2,beds:12,perBed:38});
  for(let v=1;v<=2;v++)for(let p=1;p<=456;p++){
    const {label}=address(f,v,p);
    assert.equal(photoTarget(label+'_2.jpg',f).p,p);

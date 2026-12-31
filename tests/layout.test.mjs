@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {bedCount,bedRange,bedFor,totalBeds,verticalScores, farmMetrics, layout, plantCount, positionInFarm} from '../assets/model.js';
+import {bedCount,bedRange,bedFor,totalBeds,verticalScores, farmMetrics, layout, plantCount, positionInFarm, address, plantsInVertical, equalPlantsPerBed, bedLayoutDimensions} from '../assets/model.js';
 
 test('mixed verticals restart numbering and use the shared count for missing overrides', () => {
   const farm = {verticals: 3, perVertical: 2, counts: {'1': 1, '3': 3}};
@@ -78,4 +78,56 @@ test('bed numbers are local to a vertical and preserve original plant IDs',()=>{
       assert.ok(start<=p && p<=end);
     }
   }
+});
+
+
+test('plants per bed creates the Sezhil Farm layout of 912 positions',()=>{
+  const farm=bedLayoutDimensions({verticals:2,beds:12,perBed:38});
+  assert.deepEqual(farm,{verticals:2,perVertical:456,bedsPerVertical:12});
+  assert.equal(totalBeds(farm),24);
+  assert.equal(farmMetrics(farm,[]).total,912);
+  for(let v=1;v<=2;v++)for(let bed=1;bed<=12;bed++){
+    const {start,end}=bedRange(farm,v,bed);
+    assert.equal(end-start+1,38);
+    assert.equal(address(farm,v,start).label,`B${bed}V${v}P1`);
+    assert.equal(address(farm,v,end).label,`B${bed}V${v}P38`);
+  }
+});
+
+test('individual vertical inputs support different per-bed counts and bed counts',()=>{
+  const farm=bedLayoutDimensions({verticals:4,beds:2,perBed:5,individual:true,
+    bedOverrides:{2:3,3:4},plantOverrides:{2:7,4:2}});
+  assert.deepEqual([1,2,3,4].map(v=>plantCount(farm,v)),[10,21,20,4]);
+  assert.deepEqual([1,2,3,4].map(v=>bedCount(farm,v)),[2,3,4,2]);
+  assert.equal(farmMetrics(farm,[]).total,55);
+  assert.equal(totalBeds(farm),11);
+});
+
+test('individual layouts may be explicitly specified without a shared plant count',()=>{
+  const farm=bedLayoutDimensions({verticals:2,beds:1,perBed:0,individual:true,
+    bedOverrides:{1:12,2:3},plantOverrides:{1:38,2:5}});
+  assert.equal(plantCount(farm,1),456);
+  assert.equal(plantCount(farm,2),15);
+  assert.throws(()=>bedLayoutDimensions({verticals:15,beds:2,perBed:0,individual:true,
+    plantOverrides:Object.fromEntries(Array.from({length:14},(_,i)=>[i+1,5]))}),
+    e=>e.vertical===15&&e.field==='plants');
+});
+
+test('opening an existing uniform layout reconstructs the exact plants per bed; uneven legacy layouts are not rounded',()=>{
+  assert.equal(equalPlantsPerBed(456,12),38);
+  assert.equal(equalPlantsPerBed(38,12),null);
+  const legacy={verticals:2,perVertical:38,bedsPerVertical:12};
+  assert.equal(farmMetrics(legacy,[]).total,76);
+  assert.deepEqual(bedRange(legacy,1,1),{start:1,end:4});
+  assert.throws(()=>bedLayoutDimensions({verticals:2,beds:12,perBed:equalPlantsPerBed(38,12)}),/plants per bed/);
+  assert.throws(()=>bedLayoutDimensions({verticals:2,beds:12,perBed:38,individual:true,plantOverrides:{2:''}}),
+    e=>e.vertical===2&&e.field==='plants');
+});
+
+test('new plant layouts reject fractional counts, zeroes and numeric overflow',()=>{
+  for(const [b,p] of [[0,38],[12,0],[12,2.5],[1.5,38],[2,Number.MAX_SAFE_INTEGER]])assert.equal(plantsInVertical(b,p),null);
+  assert.throws(()=>bedLayoutDimensions({verticals:2,beds:0,perBed:38}),/beds/);
+  assert.throws(()=>bedLayoutDimensions({verticals:2,beds:12,perBed:1.5}),/plants per bed/);
+  assert.throws(()=>bedLayoutDimensions({verticals:3,beds:1,perBed:Number.MAX_SAFE_INTEGER}),/numeric precision/);
+  assert.throws(()=>bedLayoutDimensions({verticals:2,beds:1,perBed:Number.MAX_SAFE_INTEGER,individual:true,plantOverrides:{1:1,2:Number.MAX_SAFE_INTEGER}}),/numeric precision/);
 });

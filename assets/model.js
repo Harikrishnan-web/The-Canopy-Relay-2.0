@@ -29,6 +29,57 @@ export function plantCount(farm, vertical) {
   const count = farm.counts?.[vertical] ?? farm.perVertical;
   return Number.isSafeInteger(count) && count > 0 ? count : 0;
 }
+// Keep the existing Firestore schema: perVertical and counts hold total positions.
+const positiveInteger = n => Number.isSafeInteger(n) && n > 0;
+export function plantsInVertical(beds, perBed) {
+  return positiveInteger(beds) && positiveInteger(perBed) && positiveInteger(beds*perBed) ? beds*perBed : null;
+}
+export function equalPlantsPerBed(total,beds) {
+  return positiveInteger(total) && positiveInteger(beds) && total % beds === 0 ? total/beds : null;
+}
+export function bedLayoutDimensions({verticals,beds,perBed,individual=false,bedOverrides={},plantOverrides={}}) {
+  if (!positiveInteger(verticals)) throw Error('Enter a positive whole number of verticals.');
+  function invalid(v,field,message) {
+    const error=Error((v?'Vertical '+v+': ':'')+message);
+    error.vertical=v;error.field=field;throw error;
+  }
+  function validate(b,p,v) {
+    if (!positiveInteger(b)) invalid(v,'beds','Enter a positive whole number of beds.');
+    if (!positiveInteger(p)) invalid(v,'plants','Enter a positive whole number of plants per bed.');
+    const count=plantsInVertical(b,p);
+    if (count===null) invalid(v,'plants','The calculated plant count exceeds numeric precision.');
+    return {beds:b,count};
+  }
+  if (!individual) {
+    const {count}=validate(beds,perBed);
+    if (!positiveInteger(verticals*count)) throw Error('The total number of plants exceeds numeric precision.');
+    return {verticals,perVertical:count,bedsPerVertical:beds};
+  }
+  const indices=[...new Set([...Object.keys(bedOverrides),...Object.keys(plantOverrides)].map(Number))]
+    .filter(v=>positiveInteger(v)&&v<=verticals).sort((a,b)=>a-b);
+  const at=v=>validate(Number(bedOverrides[v]??beds),Number(plantOverrides[v]??perBed),v);
+  let base=plantsInVertical(beds,perBed);
+  let baseBeds=beds;
+  // Without a complete shared default, every vertical needs a complete explicit layout.
+  if (base===null) {
+    let expected=1;
+    for (const v of indices) {
+      if(v!==expected) at(expected);
+      expected=v+1;
+    }
+    if(expected<=verticals) at(expected);
+    const first=at(1);base=first.count;baseBeds=first.beds;
+  }
+  const counts={},bedCounts={};
+  let total=(verticals-indices.length)*base;
+  for (const v of indices) {
+    const entry=at(v);
+    counts[v]=entry.count;bedCounts[v]=entry.beds;
+    total+=entry.count;
+  }
+  if (!positiveInteger(total)) throw Error('The total number of plants exceeds numeric precision.');
+  return {verticals,perVertical:base,bedsPerVertical:baseBeds,counts,bedCounts};
+}
 export const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const display = (n,unit='') => Number.isFinite(n) ? n+unit : '—';
 export const readingKeys = ['stage','health','moisture','count','disease','leaves','bed','date'];
